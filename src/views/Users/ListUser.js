@@ -3,6 +3,7 @@ import axios from 'axios';
 import "./ListUser.scss";
 import withRouter from '../HOC/withRouter';
 import { BrowserRouter, Routes, Route } from "react-router";
+import { useNavigate } from 'react-router-dom';
 
 class ListUser extends React.Component {
     state = {
@@ -11,6 +12,11 @@ class ListUser extends React.Component {
 
 
     async componentDidMount() {
+
+
+
+        //let session = sessionStorage.getItem('account');
+
         const url = 'https://reqres.in/api/users?page=2';
         const config = {
             method: 'get', // Optional, defaults to get if not specified
@@ -41,6 +47,11 @@ class ListUser extends React.Component {
     }
     render() {
         let { listUsers } = this.state;
+        let retrievedUser = JSON.parse(sessionStorage.getItem("user"));
+        console.log(">>>seee", retrievedUser);
+        if (retrievedUser === null) {
+            this.props.router.navigate(`/login`);
+        }
         return (
             <>
                 <div className='list-user-container'>
