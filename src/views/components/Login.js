@@ -39,9 +39,9 @@ const Login = (props) => {
         console.log(userData);
         let response = await loginUser(userData);
         console.log(">>> User Found log");
-        if (response && response.data && +response.data.EC === 0) {
+        if (response && +response.EC === 0) {
             //Success
-            toast.success(response.data.EM);
+            toast.success(response.EM);
             let user = {
                 name: "Bob", age: 30, isAuthenticate: true,
                 Token: "Fake Token"
@@ -57,7 +57,7 @@ const Login = (props) => {
         }
     }
     const handlePressEnter = (event) => {
-        console.log(event);
+        ///console.log(event);
         if (event.key === 'Enter') {
             handleLogin();
         }

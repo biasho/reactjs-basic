@@ -15,8 +15,11 @@ const Users = (props) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [currentLimit, setCurrentLimit] = useState(2);
     const [totalPages, setTotalPages] = useState(0);
+    const [action, setAction] = useState(false);
     //modal delete
     const [show, setShow] = useState(false);
+    const [isShowModalUser, setIsShowModalUser] = useState(false);
+    const [actionModalUser, setActionModalUser] = useState("EDIT");
 
     const handleClose = () => {
         setShow(false);
@@ -27,14 +30,19 @@ const Users = (props) => {
     useEffect(() => {
         fetchUsers();
     }, [currentPage]);
+    useEffect(() => {
+
+        fetchUsers();
+
+
+    }, [isShowModalUser])
     const fetchUsers = async () => {
 
         let response = await fetchAllUsers(currentPage, currentLimit);
-        console.log("ACBV", response);
 
-        if (response && response.data && response.data.EC === 0) {
-            setListUsers(response.data.DT.users);
-            setTotalPages(response.data.DT.totalPages);
+        if (response && response.EC === 0) {
+            setListUsers(response.DT.users);
+            setTotalPages(response.DT.totalPages);
         }
     }
     const handlePageClick = async (event) => {
@@ -48,28 +56,59 @@ const Users = (props) => {
     const handleConfirmDeleteUser = async () => {
 
         let response = await deleteUser(dataModal);
-        if (response && response.data && response.data.EC === 0) {
+        if (response && response.EC === 0) {
             await fetchUsers();
             toast.success("Successfully");
             handleClose()
-
             return;
         }
         else {
             toast.error("Error");
             return;
-
         }
     }
+
+    const handleEditUser = async (user) => {
+        setDataModal(user);
+        setIsShowModalUser(true);
+        setActionModalUser("EDIT");
+
+    }
+    const handleCreateUser = () => {
+        setIsShowModalUser(true);
+        setActionModalUser("CREATE");
+    }
+    const handleCloseModalUser = () => {
+        setDataModal({});
+        setIsShowModalUser(false);
+
+    }
+
     return (
         <>
             <div className="container-fluid manage-users-container">
                 <div className="users-header">
                     <div className="title"><h3>Table Users</h3></div>
                     <div className="action">
-                        <button type="button" className="btn btn-primary m-2">Refresh</button>
-                        <button type="button" className="btn btn-success m-2">Create New User</button>
-                        <ModalUser title="Create New User" />
+                        <button type="button" className="btn btn-primary m-2"
+                            onClick={async () => await fetchUsers()}
+                        >
+                            <i className="fa-solid fa-arrows-rotate"></i>
+                            Refresh
+                        </button>
+                        <Button variant="success" onClick={handleCreateUser}
+                            isShowModalUser={isShowModalUser}
+                            actionModalUser={actionModalUser}
+                            dataModal={dataModal}
+                        >
+                            <i className="fa-solid fa-plus"></i> Add new user
+                        </Button>
+
+                        <ModalUser isShowModalUser={isShowModalUser}
+                            actionModalUser={actionModalUser}
+                            handleCloseModalUser={handleCloseModalUser}
+                            dataModal={dataModal}
+                        />
                     </div>
                 </div>
                 <div className='users-body'>
@@ -95,16 +134,23 @@ const Users = (props) => {
                                             <th scope="row">{index + 1}</th>
                                             <td>{item.id}</td>
                                             <td>{item.email}</td>
-                                            <td>{item.phonenumber}</td>
-                                            <td>{item.address}</td>
+                                            <td>{item.phoneNumber}</td>
                                             <td>{item.username}</td>
-                                            <td>{item.Group}</td>
+                                            <td>{item.address}</td>
+                                            <td>{
+                                                item.Group ? item.Group.name : ''
+                                            }</td>
                                             <td>
-                                                <button type="button" className="btn btn-warning m-2">Edit</button>
+
+                                                <button type="button" className="btn btn-warning m-2"
+                                                    onClick={() => handleEditUser(item)}
+                                                >
+                                                    <i className="fa-solid fa-pen"></i>
+                                                </button>
                                                 <button type="button" className="btn btn-danger m-2"
                                                     onClick={() => handleDeleteUser(item)}
                                                 >
-                                                    Delete
+                                                    <i className="fa-regular fa-trash-can"></i>
                                                 </button>
                                                 <ModalDelete
                                                     show={show} handleClose={handleClose}
@@ -112,6 +158,7 @@ const Users = (props) => {
                                                     handleConfirmDeleteUser={handleConfirmDeleteUser}
                                                     dataModal={dataModal}
                                                 />
+
                                             </td>
                                         </tr></>
                                     )

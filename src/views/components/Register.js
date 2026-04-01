@@ -72,8 +72,8 @@ const Register = (props) => {
             };
 
             let responseData = await registerNewUser(userData);
-            let servicesData = responseData.data;
-            console.log(servicesData.EC);
+            let servicesData = responseData;
+            // console.log(servicesData.EC);
             if (+servicesData.EC === 0) {
                 toast.success(servicesData.EM);
                 navigate('/login');//redicrect to Login Page
